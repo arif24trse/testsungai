@@ -5,40 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>R.W.L Monitoring Sungai - Politeknik Caltex Riau</title>
 
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- MQTT.js untuk koneksi real-time ke HiveMQ via WebSocket -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <!-- Chart.js untuk grafik live di memori browser (tanpa SQL) -->
+  <!-- Chart.js untuk grafik live di memori browser -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #07111f;
+      --bg-gradient: radial-gradient(circle at top right, #0f2942 0%, #07111f 55%, #040a14 100%);
+      --card: rgba(15, 29, 48, 0.72);
+      --card-hover: rgba(20, 38, 62, 0.85);
+      --border: rgba(56, 189, 248, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --normal: #22c55e;
+      --normal: #10b981;
       --waspada: #f59e0b;
       --bahaya: #ef4444;
       --accent: #38bdf8;
+      --water-1: #0ea5e9;
+      --water-2: #0284c7;
+      --water-glow: rgba(14, 165, 233, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg-gradient);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
+      overflow-x: hidden;
     }
 
+    /* ================= LOADING SCREEN ================= */
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: #040a14;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #loader-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-circle {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.35);
+      background: #091829;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+    }
+
+    .loader-wave {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-radius: 40%;
+      left: -55px;
+      top: 52%;
+      animation: spinWave 3.2s linear infinite;
+    }
+
+    .loader-wave.wave-2 {
+      background: rgba(14, 165, 233, 0.45);
+      border-radius: 43%;
+      top: 48%;
+      animation: spinWave 4.8s linear infinite reverse;
+    }
+
+    @keyframes spinWave {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .loader-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: -12px;
+    }
+
+    .loader-bar-wrap {
+      width: 200px;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8, #10b981);
+      border-radius: 99px;
+      animation: fillBar 1.8s ease-out forwards;
+    }
+
+    @keyframes fillBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* ================= LAYOUT UTAMA ================= */
     .container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
@@ -47,33 +146,38 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 18px 22px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
     }
 
     .title h1 {
       font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--accent);
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .title p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .conn-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 9px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      background: var(--card);
+      background: rgba(7, 17, 31, 0.65);
       border: 1px solid var(--border);
     }
 
@@ -84,36 +188,62 @@
       background: var(--waspada);
     }
 
-    .dot.connected { background: var(--normal); box-shadow: 0 0 8px var(--normal); }
-    .dot.disconnected { background: var(--bahaya); }
+    .dot.connected {
+      background: var(--normal);
+      box-shadow: 0 0 10px var(--normal);
+      animation: pulseDot 1.8s infinite;
+    }
 
+    .dot.disconnected {
+      background: var(--bahaya);
+      box-shadow: 0 0 10px var(--bahaya);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+
+    /* ================= STATUS BANNER ================= */
     .status-banner {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-left: 6px solid var(--muted);
-      border-radius: 12px;
-      padding: 18px 22px;
+      border-radius: 16px;
+      padding: 18px 24px;
       margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      transition: all 0.4s ease;
     }
 
-    .status-banner.normal { border-left-color: var(--normal); }
-    .status-banner.waspada { border-left-color: var(--waspada); }
-    .status-banner.bahaya { border-left-color: var(--bahaya); }
+    .status-banner.normal { border-left-color: var(--normal); box-shadow: 0 0 25px rgba(16, 185, 129, 0.1); }
+    .status-banner.waspada { border-left-color: var(--waspada); box-shadow: 0 0 25px rgba(245, 158, 11, 0.15); }
+    .status-banner.bahaya {
+      border-left-color: var(--bahaya);
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.25);
+      animation: dangerPulse 1.5s infinite alternate;
+    }
+
+    @keyframes dangerPulse {
+      from { border-color: rgba(239, 68, 68, 0.35); border-left-color: var(--bahaya); }
+      to { border-color: rgba(239, 68, 68, 0.85); border-left-color: var(--bahaya); }
+    }
 
     .status-label {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
+      font-weight: 600;
     }
 
     .status-value {
-      font-size: 1.8rem;
+      font-size: 1.9rem;
       font-weight: 800;
       margin-top: 2px;
     }
@@ -128,35 +258,141 @@
       text-align: right;
     }
 
+    .last-update strong {
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ================= VISUALISASI SUNGAI & TEBING ================= */
+    .river-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .river-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .river-card-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .river-badge {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .river-scene {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #0b192c 0%, #0f2942 45%, #071322 100%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+    }
+
+    .river-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Animasi Ombak SVG */
+    .wave-anim-1 {
+      animation: moveWave1 7s linear infinite;
+    }
+
+    .wave-anim-2 {
+      animation: moveWave2 10s linear infinite;
+    }
+
+    @keyframes moveWave1 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200px); }
+    }
+
+    @keyframes moveWave2 {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Animasi Pancaran Sensor Ultrasonik */
+    .sonar-ring {
+      animation: sonarPing 1.8s ease-out infinite;
+      transform-origin: center top;
+    }
+
+    .sonar-ring.delay-1 { animation-delay: 0.6s; }
+    .sonar-ring.delay-2 { animation-delay: 1.2s; }
+
+    @keyframes sonarPing {
+      0% { opacity: 0.9; stroke-width: 2; transform: translateY(0px) scaleX(0.7); }
+      100% { opacity: 0; stroke-width: 0.5; transform: translateY(65px) scaleX(2.1); }
+    }
+
+    /* Transisi naik/turun permukaan air */
+    #waterLevelGroup {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= GRID KARTU METRIK ================= */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 20px;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 10px;
+      font-weight: 500;
     }
 
     .card-value {
-      font-size: 2rem;
-      font-weight: 700;
+      font-size: 2.15rem;
+      font-weight: 800;
       color: var(--text);
+      letter-spacing: -0.02em;
     }
 
     .card-unit {
       font-size: 1rem;
-      font-weight: 400;
+      font-weight: 500;
       color: var(--muted);
       margin-left: 4px;
     }
@@ -167,15 +403,18 @@
       margin-top: 8px;
     }
 
+    /* ================= CHART CARD ================= */
     .chart-card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
     }
 
     .chart-card h2 {
       font-size: 1rem;
+      font-weight: 700;
       margin-bottom: 14px;
       color: var(--text);
     }
@@ -190,11 +429,31 @@
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 24px;
+      margin-top: 22px;
+      padding-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .last-update { text-align: left; }
+      .river-scene { height: 240px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- ANIMASI LOADING DI AWAL -->
+  <div id="loader-overlay">
+    <div class="loader-circle">
+      <div class="loader-wave wave-2"></div>
+      <div class="loader-wave"></div>
+    </div>
+    <div class="loader-title">R.W.L Monitoring Sungai</div>
+    <div class="loader-sub">Menghubungkan ke sensor Politeknik Caltex Riau...</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
   <div class="container">
     <header>
       <div class="title">
@@ -213,22 +472,109 @@
         <div id="nilaiStatus" class="status-value">Menunggu Data...</div>
       </div>
       <div class="last-update">
-        <div>Pembaruan terakhir:</div>
+        <span>Pembaruan terakhir:</span>
         <strong id="lastUpdate">-</strong>
       </div>
     </div>
 
+    <!-- VISUALISASI ANIMASI SUNGAI & TEBING KANAN-KIRI -->
+    <div class="river-card">
+      <div class="river-card-header">
+        <h2>Simulasi Penampang Sungai Real-Time</h2>
+        <span class="river-badge" id="waterLevelLabel">Ketinggian Air: Simulasi Awal</span>
+      </div>
+      <div class="river-scene">
+        <svg class="river-svg" viewBox="0 0 900 290" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <!-- Gradasi Air -->
+            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop id="wStop1" offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+              <stop id="wStop2" offset="50%" stop-color="#0284c7" stop-opacity="0.95" />
+              <stop id="wStop3" offset="100%" stop-color="#0c4a6e" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="waterGradBack" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#0369a1" stop-opacity="0.55" />
+            </linearGradient>
+
+            <!-- Gradasi Tebing Tanah/Batu -->
+            <linearGradient id="cliffLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#334155" />
+              <stop offset="60%" stop-color="#1e293b" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+
+            <linearGradient id="cliffRight" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#334155" />
+              <stop offset="60%" stop-color="#1e293b" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+
+            <!-- Area Masking agar air hanya di dalam sungai -->
+            <clipPath id="riverClip">
+              <polygon points="150,70 750,85 830,290 70,290" />
+            </clipPath>
+          </defs>
+
+          <!-- Tiang & Sensor HC-SR04 di tengah atas -->
+          <line x1="190" y1="36" x2="710" y2="36" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+          <rect x="425" y="24" width="50" height="24" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="439" cy="36" r="5" fill="#0f172a" stroke="#7dd3fc" stroke-width="1.5" />
+          <circle cx="461" cy="36" r="5" fill="#0f172a" stroke="#7dd3fc" stroke-width="1.5" />
+          <text x="450" y="16" fill="#94a3b8" font-size="12" font-weight="600" text-anchor="middle">Sensor HC-SR04</text>
+
+          <!-- Gelombang Sonar dari Sensor -->
+          <path class="sonar-ring" d="M 432 54 Q 450 66 468 54" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+          <path class="sonar-ring delay-1" d="M 432 54 Q 450 66 468 54" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+          <path class="sonar-ring delay-2" d="M 432 54 Q 450 66 468 54" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+
+          <!-- Garis Batas Waspada & Bahaya (Referensi Tanggul Kiri) -->
+          <line x1="185" y1="125" x2="725" y2="125" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.7" />
+          <text x="200" y="119" fill="#ef4444" font-size="11" font-weight="700">Batas Bahaya (b_kiri &le; 20 cm)</text>
+
+          <line x1="168" y1="165" x2="740" y2="165" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.7" />
+          <text x="200" y="159" fill="#f59e0b" font-size="11" font-weight="700">Batas Waspada (b_kiri &le; 45 cm)</text>
+
+          <!-- Air Sungai (Bergerak naik/turun via JS transform) -->
+          <g clip-path="url(#riverClip)">
+            <g id="waterLevelGroup" transform="translate(0, 175)">
+              <!-- Lapisan Ombak Belakang -->
+              <path class="wave-anim-2" d="M 0 10 Q 50 -8 100 10 T 200 10 T 300 10 T 400 10 T 500 10 T 600 10 T 700 10 T 800 10 T 900 10 T 1000 10 T 1100 10 V 350 H 0 Z" fill="url(#waterGradBack)" />
+              <!-- Lapisan Ombak Depan -->
+              <path class="wave-anim-1" d="M 0 16 Q 50 0 100 16 T 200 16 T 300 16 T 400 16 T 500 16 T 600 16 T 700 16 T 800 16 T 900 16 T 1000 16 T 1100 16 V 350 H 0 Z" fill="url(#waterGrad)" />
+            </g>
+          </g>
+
+          <!-- Tebing Kiri (d_kiri = 129 cm) -->
+          <polygon points="0,70 190,70 250,290 0,290" fill="url(#cliffLeft)" />
+          <polygon points="0,70 190,70 196,82 0,82" fill="#22c55e" opacity="0.75" />
+          <text x="24" y="108" fill="#f8fafc" font-size="13" font-weight="700">Tanggul Kiri</text>
+          <text x="24" y="128" fill="#94a3b8" font-size="12">d_kiri = 129 cm</text>
+          <text id="svgBKiri" x="24" y="156" fill="#38bdf8" font-size="15" font-weight="800">Sisa: -- cm</text>
+
+          <!-- Tebing Kanan (d_kanan = 116 cm) -->
+          <polygon points="710,85 900,85 900,290 650,290" fill="url(#cliffRight)" />
+          <polygon points="710,85 900,85 900,97 704,97" fill="#16a34a" opacity="0.75" />
+          <text x="876" y="122" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="end">Tanggul Kanan</text>
+          <text x="876" y="142" fill="#94a3b8" font-size="12" text-anchor="end">d_kanan = 116 cm</text>
+          <text id="svgBKanan" x="876" y="170" fill="#a78bfa" font-size="15" font-weight="800" text-anchor="end">Sisa: -- cm</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KARTU DATA -->
     <div class="grid">
       <div class="card">
         <div class="card-title">Sisa Tanggul Kiri (b_kiri)</div>
         <div class="card-value"><span id="nilaiBKiri">--</span><span class="card-unit">cm</span></div>
-        <div class="card-sub">Titik kritis • d_kiri = 129 cm</div>
+        <div class="card-sub">Titik kritis &bull; d_kiri = 129 cm</div>
       </div>
 
       <div class="card">
         <div class="card-title">Sisa Tanggul Kanan (b_kanan)</div>
         <div class="card-value"><span id="nilaiBKanan">--</span><span class="card-unit">cm</span></div>
-        <div class="card-sub">Bibir tanggul kanan • d_kanan = 116 cm</div>
+        <div class="card-sub">Bibir tanggul kanan &bull; d_kanan = 116 cm</div>
       </div>
 
       <div class="card">
@@ -238,6 +584,7 @@
       </div>
     </div>
 
+    <!-- GRAFIK LIVE -->
     <div class="chart-card">
       <h2>Grafik Live Sisa Tanggul (Maks. 20 Data Terakhir)</h2>
       <div class="chart-wrapper">
@@ -252,21 +599,66 @@
 
   <script>
     // =====================================================
+    // ANIMASI LOADING SCREEN
+    // =====================================================
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader-overlay').classList.add('hidden');
+      }, 1900);
+    });
+
+    // =====================================================
     // KONFIGURASI MQTT (SAMA DENGAN ESP32)
     // =====================================================
     const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt';
     const MQTT_TOPIC = 'pcr/rwl/sungai/data';
     const MAX_POINTS = 20;
+    const D_KIRI_MAX = 129; // cm
 
     // Elemen UI
-    const connDot      = document.getElementById('connDot');
-    const connText     = document.getElementById('connText');
-    const statusBanner = document.getElementById('statusBanner');
-    const nilaiStatus  = document.getElementById('nilaiStatus');
-    const nilaiBKiri   = document.getElementById('nilaiBKiri');
-    const nilaiBKanan  = document.getElementById('nilaiBKanan');
-    const nilaiJarak   = document.getElementById('nilaiJarak');
-    const lastUpdate   = document.getElementById('lastUpdate');
+    const connDot         = document.getElementById('connDot');
+    const connText        = document.getElementById('connText');
+    const statusBanner    = document.getElementById('statusBanner');
+    const nilaiStatus     = document.getElementById('nilaiStatus');
+    const nilaiBKiri      = document.getElementById('nilaiBKiri');
+    const nilaiBKanan     = document.getElementById('nilaiBKanan');
+    const nilaiJarak      = document.getElementById('nilaiJarak');
+    const lastUpdate      = document.getElementById('lastUpdate');
+    const waterLevelGroup = document.getElementById('waterLevelGroup');
+    const waterLevelLabel = document.getElementById('waterLevelLabel');
+    const svgBKiri        = document.getElementById('svgBKiri');
+    const svgBKanan       = document.getElementById('svgBKanan');
+    const wStop1          = document.getElementById('wStop1');
+    const wStop2          = document.getElementById('wStop2');
+
+    // Fungsi update animasi tinggi & warna air
+    function updateRiverVisual(bKiriNum, bKananNum, statusText) {
+      // Semakin kecil b_kiri (sisa tanggul), semakin tinggi air (y makin kecil)
+      // Rentang visual SVG: y=68 (penuh/meluap) sampai y=250 (surut)
+      const clampedBKiri = Math.max(0, Math.min(D_KIRI_MAX, bKiriNum));
+      const ratio = clampedBKiri / D_KIRI_MAX;
+      const targetY = 68 + (ratio * 182);
+
+      waterLevelGroup.setAttribute('transform', `translate(0, ${targetY.toFixed(1)})`);
+      svgBKiri.textContent = `Sisa: ${bKiriNum.toFixed(1)} cm`;
+      svgBKanan.textContent = `Sisa: ${bKananNum.toFixed(1)} cm`;
+
+      const percentFull = Math.round((1 - ratio) * 100);
+      waterLevelLabel.textContent = `Tinggi Air: ${percentFull}% dari Bibir Kiri`;
+
+      // Ubah warna air sesuai status
+      const s = statusText.toLowerCase();
+      if (s === 'bahaya') {
+        wStop1.setAttribute('stop-color', '#f87171');
+        wStop2.setAttribute('stop-color', '#dc2626');
+      } else if (s === 'waspada') {
+        wStop1.setAttribute('stop-color', '#fbbf24');
+        wStop2.setAttribute('stop-color', '#d97706');
+      } else {
+        wStop1.setAttribute('stop-color', '#38bdf8');
+        wStop2.setAttribute('stop-color', '#0284c7');
+      }
+    }
 
     // Inisialisasi Grafik Chart.js
     const ctx = document.getElementById('riverChart').getContext('2d');
@@ -279,10 +671,11 @@
             label: 'Sisa Tanggul Kiri (cm)',
             data: [],
             borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.15)',
-            borderWidth: 2,
-            tension: 0.3,
-            fill: true
+            backgroundColor: 'rgba(56, 189, 248, 0.14)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 3
           },
           {
             label: 'Sisa Tanggul Kanan (cm)',
@@ -291,7 +684,8 @@
             backgroundColor: 'transparent',
             borderWidth: 2,
             borderDash: [5, 5],
-            tension: 0.3
+            tension: 0.35,
+            pointRadius: 2.5
           }
         ]
       },
@@ -301,12 +695,12 @@
         scales: {
           x: {
             ticks: { color: '#94a3b8' },
-            grid: { color: 'rgba(51, 65, 85, 0.5)' }
+            grid: { color: 'rgba(51, 65, 85, 0.45)' }
           },
           y: {
             beginAtZero: true,
             ticks: { color: '#94a3b8' },
-            grid: { color: 'rgba(51, 65, 85, 0.5)' },
+            grid: { color: 'rgba(51, 65, 85, 0.45)' },
             title: {
               display: true,
               text: 'cm',
@@ -316,7 +710,7 @@
         },
         plugins: {
           legend: {
-            labels: { color: '#f8fafc' }
+            labels: { color: '#f8fafc', font: { family: 'Plus Jakarta Sans' } }
           }
         }
       }
@@ -346,19 +740,22 @@
       try {
         const data = JSON.parse(message.toString());
 
-        const bKiri  = Number(data.b_kiri).toFixed(1);
-        const bKanan = Number(data.b_kanan).toFixed(1);
-        const jarak  = Number(data.jarak).toFixed(1);
-        const status = data.status || 'Normal';
+        const bKiriNum  = Number(data.b_kiri);
+        const bKananNum = Number(data.b_kanan);
+        const jarakNum  = Number(data.jarak);
+        const status    = data.status || 'Normal';
 
         // Update angka pada kartu
-        nilaiBKiri.textContent  = bKiri;
-        nilaiBKanan.textContent = bKanan;
-        nilaiJarak.textContent  = jarak;
+        nilaiBKiri.textContent  = bKiriNum.toFixed(1);
+        nilaiBKanan.textContent = bKananNum.toFixed(1);
+        nilaiJarak.textContent  = jarakNum.toFixed(1);
         nilaiStatus.textContent = status.toUpperCase();
 
         // Update warna banner status
         statusBanner.className = 'status-banner ' + status.toLowerCase();
+
+        // Update animasi sungai & tebing
+        updateRiverVisual(bKiriNum, bKananNum, status);
 
         // Update waktu
         const now = new Date();
@@ -367,8 +764,8 @@
 
         // Tambah data ke grafik live
         riverChart.data.labels.push(jam);
-        riverChart.data.datasets[0].data.push(parseFloat(bKiri));
-        riverChart.data.datasets[1].data.push(parseFloat(bKanan));
+        riverChart.data.datasets[0].data.push(Number(bKiriNum.toFixed(1)));
+        riverChart.data.datasets[1].data.push(Number(bKananNum.toFixed(1)));
 
         if (riverChart.data.labels.length > MAX_POINTS) {
           riverChart.data.labels.shift();
