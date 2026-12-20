@@ -17,9 +17,10 @@
 
   <style>
     :root {
-      --red: #df0615;
+      --brown: #674A40;
+      --green: #50A3A4;
+      --orange: #FCAF38;
       --white: #ffffff;
-      --dark: #231815;
     }
 
     * {
@@ -31,7 +32,7 @@
 
     body {
       background-color: var(--white);
-      color: var(--dark);
+      color: var(--brown);
       min-height: 100vh;
       padding: 20px;
       overflow-x: hidden;
@@ -61,7 +62,7 @@
       width: 110px;
       height: 110px;
       border-radius: 50%;
-      border: 4px solid var(--dark);
+      border: 4px solid var(--brown);
       background: var(--white);
       overflow: hidden;
     }
@@ -70,7 +71,7 @@
       position: absolute;
       width: 220px;
       height: 220px;
-      background: var(--red);
+      background: var(--green);
       border-radius: 40%;
       left: -55px;
       top: 52%;
@@ -78,8 +79,8 @@
     }
 
     .loader-wave.wave-2 {
-      background: var(--dark);
-      opacity: 0.25;
+      background: var(--orange);
+      opacity: 0.4;
       border-radius: 44%;
       top: 47%;
       animation: spinWave 4.5s linear infinite reverse;
@@ -94,13 +95,13 @@
       font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 0.03em;
-      color: var(--dark);
+      color: var(--brown);
     }
 
     .loader-sub {
       font-size: 0.85rem;
-      color: var(--dark);
-      opacity: 0.75;
+      color: var(--brown);
+      opacity: 0.8;
       margin-top: -10px;
     }
 
@@ -108,7 +109,7 @@
       width: 210px;
       height: 6px;
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       border-radius: 99px;
       overflow: hidden;
     }
@@ -116,7 +117,7 @@
     .loader-bar {
       height: 100%;
       width: 0%;
-      background: var(--red);
+      background: var(--green);
       animation: fillBar 1.8s ease-out forwards;
     }
 
@@ -140,25 +141,25 @@
       margin-bottom: 20px;
       padding: 18px 24px;
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       border-radius: 16px;
-      box-shadow: 5px 5px 0 var(--dark);
+      box-shadow: 5px 5px 0 var(--brown);
     }
 
     .title h1 {
       font-size: 1.5rem;
       font-weight: 800;
-      color: var(--dark);
+      color: var(--brown);
     }
 
     .title h1 span {
-      color: var(--red);
+      color: var(--green);
     }
 
     .title p {
       font-size: 0.88rem;
-      color: var(--dark);
-      opacity: 0.8;
+      color: var(--brown);
+      opacity: 0.85;
       margin-top: 3px;
       font-weight: 500;
     }
@@ -172,26 +173,26 @@
       font-size: 0.84rem;
       font-weight: 700;
       background: var(--white);
-      color: var(--dark);
-      border: 2px solid var(--dark);
+      color: var(--brown);
+      border: 2px solid var(--brown);
     }
 
     .dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--dark);
+      background: var(--brown);
       opacity: 0.4;
     }
 
     .dot.connected {
-      background: var(--red);
+      background: var(--green);
       opacity: 1;
       animation: pulseDot 1.6s infinite;
     }
 
     .dot.disconnected {
-      background: var(--dark);
+      background: var(--orange);
       opacity: 1;
     }
 
@@ -203,8 +204,8 @@
     /* ================= STATUS BANNER ================= */
     .status-banner {
       background: var(--white);
-      border: 2px solid var(--dark);
-      border-left: 10px solid var(--dark);
+      border: 2px solid var(--brown);
+      border-left: 10px solid var(--green);
       border-radius: 16px;
       padding: 18px 24px;
       margin-bottom: 20px;
@@ -213,25 +214,25 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      box-shadow: 5px 5px 0 var(--dark);
+      box-shadow: 5px 5px 0 var(--brown);
       transition: all 0.3s ease;
     }
 
     .status-banner.normal {
       background: var(--white);
-      border-left-color: var(--dark);
+      border-left-color: var(--green);
     }
 
     .status-banner.waspada {
       background: var(--white);
-      border-left-color: var(--red);
+      border-left-color: var(--orange);
     }
 
     .status-banner.bahaya {
-      background: var(--red);
-      color: var(--white);
-      border-color: var(--dark);
-      border-left-color: var(--dark);
+      background: var(--orange);
+      color: var(--brown);
+      border-color: var(--brown);
+      border-left-color: var(--brown);
       animation: dangerPulse 1.2s infinite alternate;
     }
 
@@ -245,17 +246,19 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-weight: 700;
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
     .status-value {
       font-size: 1.9rem;
       font-weight: 800;
       margin-top: 2px;
+      color: var(--brown);
     }
 
-    .status-banner.waspada .status-value { color: var(--red); }
-    .status-banner.bahaya .status-value { color: var(--white); }
+    .status-banner.normal .status-value { color: var(--green); }
+    .status-banner.waspada .status-value { color: var(--orange); }
+    .status-banner.bahaya .status-value { color: var(--brown); }
 
     .last-update {
       font-size: 0.85rem;
@@ -271,11 +274,11 @@
     /* ================= VISUALISASI JEMBATAN, SUNGAI & TEBING ================= */
     .river-card {
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 5px 5px 0 var(--dark);
+      box-shadow: 5px 5px 0 var(--brown);
       overflow: hidden;
     }
 
@@ -291,15 +294,15 @@
     .river-card-header h2 {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--dark);
+      color: var(--brown);
     }
 
     .river-badge {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--white);
-      background: var(--red);
-      border: 2px solid var(--dark);
+      background: var(--green);
+      border: 2px solid var(--brown);
       padding: 4px 12px;
       border-radius: 99px;
     }
@@ -310,7 +313,7 @@
       height: 320px;
       border-radius: 12px;
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       overflow: hidden;
     }
 
@@ -365,22 +368,22 @@
 
     .card {
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 5px 5px 0 var(--dark);
+      box-shadow: 5px 5px 0 var(--brown);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .card:hover {
       transform: translate(-2px, -2px);
-      box-shadow: 7px 7px 0 var(--red);
+      box-shadow: 7px 7px 0 var(--orange);
     }
 
     .card-title {
       font-size: 0.84rem;
-      color: var(--dark);
-      opacity: 0.8;
+      color: var(--brown);
+      opacity: 0.85;
       margin-bottom: 10px;
       font-weight: 700;
     }
@@ -388,21 +391,21 @@
     .card-value {
       font-size: 2.2rem;
       font-weight: 800;
-      color: var(--dark);
+      color: var(--brown);
       letter-spacing: -0.02em;
     }
 
     .card-unit {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--red);
+      color: var(--green);
       margin-left: 4px;
     }
 
     .card-sub {
       font-size: 0.8rem;
-      color: var(--dark);
-      opacity: 0.7;
+      color: var(--brown);
+      opacity: 0.75;
       margin-top: 8px;
       font-weight: 500;
     }
@@ -410,10 +413,10 @@
     /* ================= CHART CARD & 3 OPSI TAB ================= */
     .chart-card {
       background: var(--white);
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       border-radius: 16px;
       padding: 22px;
-      box-shadow: 5px 5px 0 var(--dark);
+      box-shadow: 5px 5px 0 var(--brown);
     }
 
     .chart-header {
@@ -428,7 +431,7 @@
     .chart-header h2 {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--dark);
+      color: var(--brown);
     }
 
     .tab-group {
@@ -440,9 +443,9 @@
     .tab-btn {
       padding: 8px 14px;
       border-radius: 10px;
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       background: var(--white);
-      color: var(--dark);
+      color: var(--brown);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -450,14 +453,14 @@
     }
 
     .tab-btn:hover {
-      background: rgba(35, 24, 21, 0.08);
+      background: rgba(80, 163, 164, 0.12);
     }
 
     .tab-btn.active {
-      background: var(--red);
+      background: var(--green);
       color: var(--white);
-      border-color: var(--dark);
-      box-shadow: 3px 3px 0 var(--dark);
+      border-color: var(--brown);
+      box-shadow: 3px 3px 0 var(--brown);
     }
 
     .day-picker-wrap {
@@ -467,7 +470,7 @@
       gap: 10px;
       margin-bottom: 14px;
       padding: 10px 14px;
-      border: 2px dashed var(--dark);
+      border: 2px dashed var(--brown);
       border-radius: 12px;
       background: var(--white);
     }
@@ -479,16 +482,16 @@
     .day-picker-wrap label {
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--dark);
+      color: var(--brown);
     }
 
     .day-select {
       padding: 6px 12px;
       border-radius: 8px;
-      border: 2px solid var(--dark);
+      border: 2px solid var(--brown);
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--dark);
+      color: var(--brown);
       background: var(--white);
       cursor: pointer;
     }
@@ -496,8 +499,8 @@
     .chart-info {
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--dark);
-      opacity: 0.75;
+      color: var(--brown);
+      opacity: 0.8;
       margin-bottom: 10px;
     }
 
@@ -511,8 +514,8 @@
       text-align: center;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--dark);
-      opacity: 0.75;
+      color: var(--brown);
+      opacity: 0.8;
       margin-top: 22px;
       padding-bottom: 10px;
     }
@@ -576,8 +579,8 @@
           </defs>
 
           <!-- JEMBATAN LENGKUNG -->
-          <path d="M 100 100 Q 450 28 800 112" fill="none" stroke="#231815" stroke-width="3" stroke-linecap="round" />
-          <g stroke="#231815" stroke-width="2.5">
+          <path d="M 100 100 Q 450 28 800 112" fill="none" stroke="#674A40" stroke-width="3" stroke-linecap="round" />
+          <g stroke="#674A40" stroke-width="2.5">
             <line x1="160" y1="88" x2="160" y2="108" />
             <line x1="220" y1="77" x2="220" y2="97" />
             <line x1="280" y1="68" x2="280" y2="88" />
@@ -591,50 +594,50 @@
             <line x1="740" y1="93" x2="740" y2="113" />
           </g>
 
-          <path d="M 100 118 Q 450 48 800 130 L 800 146 Q 450 74 100 136 Z" fill="#231815" />
-          <path d="M 120 125 Q 450 58 780 136" fill="none" stroke="#df0615" stroke-width="2.5" stroke-dasharray="10,8" />
+          <path d="M 100 118 Q 450 48 800 130 L 800 146 Q 450 74 100 136 Z" fill="#674A40" />
+          <path d="M 120 125 Q 450 58 780 136" fill="none" stroke="#FCAF38" stroke-width="2.5" stroke-dasharray="10,8" />
 
-          <text x="450" y="38" fill="#231815" font-size="12" font-weight="800" text-anchor="middle">Jembatan Sungai PCR</text>
+          <text x="450" y="38" fill="#674A40" font-size="12" font-weight="800" text-anchor="middle">Jembatan Sungai PCR</text>
 
           <!-- SENSOR HC-SR04 -->
-          <rect x="424" y="88" width="52" height="24" rx="5" fill="#ffffff" stroke="#231815" stroke-width="3" />
-          <circle cx="439" cy="100" r="5" fill="#231815" />
-          <circle cx="461" cy="100" r="5" fill="#df0615" />
-          <line x1="435" y1="80" x2="435" y2="88" stroke="#231815" stroke-width="3" />
-          <line x1="465" y1="80" x2="465" y2="88" stroke="#231815" stroke-width="3" />
+          <rect x="424" y="88" width="52" height="24" rx="5" fill="#ffffff" stroke="#674A40" stroke-width="3" />
+          <circle cx="439" cy="100" r="5" fill="#674A40" />
+          <circle cx="461" cy="100" r="5" fill="#50A3A4" />
+          <line x1="435" y1="80" x2="435" y2="88" stroke="#674A40" stroke-width="3" />
+          <line x1="465" y1="80" x2="465" y2="88" stroke="#674A40" stroke-width="3" />
 
           <!-- Gelombang Sonar -->
-          <path class="sonar-ring" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
-          <path class="sonar-ring delay-1" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
-          <path class="sonar-ring delay-2" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
+          <path class="sonar-ring" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#FCAF38" stroke-linecap="round" />
+          <path class="sonar-ring delay-1" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#FCAF38" stroke-linecap="round" />
+          <path class="sonar-ring delay-2" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#FCAF38" stroke-linecap="round" />
 
           <!-- Garis Batas Waspada & Bahaya -->
-          <line x1="188" y1="168" x2="720" y2="168" stroke="#df0615" stroke-width="2" stroke-dasharray="6,6" />
-          <text x="200" y="162" fill="#df0615" font-size="11" font-weight="800">Batas Bahaya (b_kiri &le; 20 cm)</text>
+          <line x1="188" y1="168" x2="720" y2="168" stroke="#FCAF38" stroke-width="2" stroke-dasharray="6,6" />
+          <text x="200" y="162" fill="#674A40" font-size="11" font-weight="800">Batas Bahaya (b_kiri &le; 20 cm)</text>
 
-          <line x1="175" y1="208" x2="735" y2="208" stroke="#231815" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.7" />
-          <text x="200" y="202" fill="#231815" font-size="11" font-weight="700">Batas Waspada (b_kiri &le; 45 cm)</text>
+          <line x1="175" y1="208" x2="735" y2="208" stroke="#674A40" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.7" />
+          <text x="200" y="202" fill="#674A40" font-size="11" font-weight="700">Batas Waspada (b_kiri &le; 45 cm)</text>
 
-          <!-- AIR SUNGAI -->
+          <!-- AIR SUNGAI (WARNA IJO #50A3A4) -->
           <g clip-path="url(#riverClip)">
             <g id="waterLevelGroup" transform="translate(0, 220)">
-              <path class="wave-anim-2" d="M 0 10 Q 50 -8 100 10 T 200 10 T 300 10 T 400 10 T 500 10 T 600 10 T 700 10 T 800 10 T 900 10 T 1000 10 T 1100 10 V 350 H 0 Z" fill="#231815" opacity="0.18" />
-              <path id="frontWavePath" class="wave-anim-1" d="M 0 16 Q 50 0 100 16 T 200 16 T 300 16 T 400 16 T 500 16 T 600 16 T 700 16 T 800 16 T 900 16 T 1000 16 T 1100 16 V 350 H 0 Z" fill="#df0615" />
+              <path class="wave-anim-2" d="M 0 10 Q 50 -8 100 10 T 200 10 T 300 10 T 400 10 T 500 10 T 600 10 T 700 10 T 800 10 T 900 10 T 1000 10 T 1100 10 V 350 H 0 Z" fill="#50A3A4" opacity="0.45" />
+              <path id="frontWavePath" class="wave-anim-1" d="M 0 16 Q 50 0 100 16 T 200 16 T 300 16 T 400 16 T 500 16 T 600 16 T 700 16 T 800 16 T 900 16 T 1000 16 T 1100 16 V 350 H 0 Z" fill="#50A3A4" />
             </g>
           </g>
 
           <!-- TEBING KIRI -->
-          <polygon points="0,118 190,118 250,320 0,320" fill="#231815" />
-          <polygon points="0,118 190,118 195,129 0,129" fill="#df0615" />
+          <polygon points="0,118 190,118 250,320 0,320" fill="#674A40" />
+          <polygon points="0,118 190,118 195,129 0,129" fill="#FCAF38" />
           <text x="24" y="160" fill="#ffffff" font-size="13" font-weight="800">Tanggul Kiri</text>
-          <text x="24" y="180" fill="#ffffff" opacity="0.8" font-size="12">d_kiri = 129 cm</text>
-          <text id="svgBKiri" x="24" y="210" fill="#df0615" font-size="15" font-weight="800">Sisa: -- cm</text>
+          <text x="24" y="180" fill="#ffffff" opacity="0.85" font-size="12">d_kiri = 129 cm</text>
+          <text id="svgBKiri" x="24" y="210" fill="#FCAF38" font-size="15" font-weight="800">Sisa: -- cm</text>
 
           <!-- TEBING KANAN -->
-          <polygon points="710,130 900,130 900,320 650,320" fill="#231815" />
-          <polygon points="710,130 900,130 900,141 705,141" fill="#df0615" />
+          <polygon points="710,130 900,130 900,320 650,320" fill="#674A40" />
+          <polygon points="710,130 900,130 900,141 705,141" fill="#FCAF38" />
           <text x="876" y="172" fill="#ffffff" font-size="13" font-weight="800" text-anchor="end">Tanggul Kanan</text>
-          <text x="876" y="192" fill="#ffffff" opacity="0.8" font-size="12" text-anchor="end">d_kanan = 116 cm</text>
+          <text x="876" y="192" fill="#ffffff" opacity="0.85" font-size="12" text-anchor="end">d_kanan = 116 cm</text>
           <text id="svgBKanan" x="876" y="222" fill="#ffffff" font-size="15" font-weight="800" text-anchor="end">Sisa: -- cm</text>
         </svg>
       </div>
@@ -710,7 +713,7 @@
     const MAX_POINTS = 20;
     const D_KIRI_MAX = 129; // cm
 
-    // Konfigurasi ThingSpeak (Channel ID & Read API Key kamu)
+    // Konfigurasi ThingSpeak
     const TS_CHANNEL_ID   = '3573801';
     const TS_READ_API_KEY = '5DY3SHV24BDSUZWJ';
 
@@ -745,7 +748,6 @@
     const daySelect       = document.getElementById('daySelect');
     const tabButtons      = document.querySelectorAll('.tab-btn');
 
-    // Helper tanggal lokal YYYY-MM-DD
     function getLocalDateKey(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -757,7 +759,6 @@
       return dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
     }
 
-    // Generate list 7 hari terakhir ke dropdown
     function getLast7Days() {
       const days = [];
       const now = new Date();
@@ -776,7 +777,6 @@
     function populateDaySelect() {
       const days = getLast7Days();
       daySelect.innerHTML = '';
-      // Tampilkan hari terbaru di urutan paling atas
       [...days].reverse().forEach((day, idx) => {
         const opt = document.createElement('option');
         opt.value = day.key;
@@ -786,7 +786,7 @@
     }
     populateDaySelect();
 
-    // Update animasi sungai & tebing
+    // Update animasi sungai & tebing (air tetap warna ijo #50A3A4)
     function updateRiverVisual(bKiriNum, bKananNum, statusText) {
       const clampedBKiri = Math.max(0, Math.min(D_KIRI_MAX, bKiriNum));
       const ratio = clampedBKiri / D_KIRI_MAX;
@@ -799,15 +799,10 @@
       const percentFull = Math.round((1 - ratio) * 100);
       waterLevelLabel.textContent = `Tinggi Air: ${percentFull}% dari Bibir Kiri`;
 
-      const s = statusText.toLowerCase();
-      if (s === 'bahaya' || s === 'waspada') {
-        frontWavePath.setAttribute('fill', '#df0615');
-      } else {
-        frontWavePath.setAttribute('fill', '#231815');
-      }
+      frontWavePath.setAttribute('fill', '#50A3A4');
     }
 
-    // Inisialisasi Chart.js
+    // Inisialisasi Chart.js (Palet: #50A3A4, #FCAF38, #674A40)
     const ctx = document.getElementById('riverChart').getContext('2d');
     const riverChart = new Chart(ctx, {
       type: 'line',
@@ -817,25 +812,25 @@
           {
             label: 'Sisa Tanggul Kiri (cm)',
             data: [],
-            borderColor: '#df0615',
-            backgroundColor: 'rgba(223, 6, 21, 0.12)',
+            borderColor: '#50A3A4',
+            backgroundColor: 'rgba(80, 163, 164, 0.18)',
             borderWidth: 3,
             tension: 0.35,
             fill: true,
             pointRadius: 4,
-            pointBackgroundColor: '#df0615',
+            pointBackgroundColor: '#50A3A4',
             spanGaps: true
           },
           {
             label: 'Sisa Tanggul Kanan (cm)',
             data: [],
-            borderColor: '#231815',
+            borderColor: '#FCAF38',
             backgroundColor: 'transparent',
             borderWidth: 2.5,
             borderDash: [6, 5],
             tension: 0.35,
             pointRadius: 3.5,
-            pointBackgroundColor: '#231815',
+            pointBackgroundColor: '#FCAF38',
             spanGaps: true
           }
         ]
@@ -845,30 +840,29 @@
         maintainAspectRatio: false,
         scales: {
           x: {
-            ticks: { color: '#231815', font: { weight: '600' } },
-            grid: { color: 'rgba(35, 24, 21, 0.12)' }
+            ticks: { color: '#674A40', font: { weight: '600' } },
+            grid: { color: 'rgba(103, 74, 64, 0.12)' }
           },
           y: {
             beginAtZero: true,
-            ticks: { color: '#231815', font: { weight: '600' } },
-            grid: { color: 'rgba(35, 24, 21, 0.12)' },
+            ticks: { color: '#674A40', font: { weight: '600' } },
+            grid: { color: 'rgba(103, 74, 64, 0.12)' },
             title: {
               display: true,
               text: 'cm',
-              color: '#231815',
+              color: '#674A40',
               font: { weight: '700' }
             }
           }
         },
         plugins: {
           legend: {
-            labels: { color: '#231815', font: { family: 'Plus Jakarta Sans', weight: '700' } }
+            labels: { color: '#674A40', font: { family: 'Plus Jakarta Sans', weight: '700' } }
           }
         }
       }
     });
 
-    // Helper render grafik
     function setChartData(labels, dataKiri, dataKanan) {
       riverChart.data.labels = labels;
       riverChart.data.datasets[0].data = dataKiri;
@@ -876,7 +870,6 @@
       riverChart.update();
     }
 
-    // Ambil data 7 hari dari ThingSpeak (cache 60 detik)
     async function fetchThingSpeak7Days() {
       const now = Date.now();
       if (tsFeedsCache.length > 0 && (now - tsLastFetched) < 60000) {
@@ -892,7 +885,6 @@
       return tsFeedsCache;
     }
 
-    // Mode 1: Real-Time
     function renderRealtimeChart() {
       chartTitle.textContent = 'Grafik Live Sisa Tanggul (Maks. 20 Data Terakhir)';
       chartInfo.textContent = 'Menampilkan data real-time langsung dari MQTT HiveMQ.';
@@ -900,7 +892,6 @@
       setChartData(liveData.labels, liveData.bKiri, liveData.bKanan);
     }
 
-    // Mode 2: 7 Hari Lalu (Rata-rata Per Hari)
     async function renderDaily7Chart() {
       chartTitle.textContent = 'Grafik Rata-rata Sisa Tanggul — 7 Hari Lalu (Per Hari)';
       chartInfo.textContent = 'Mengambil data riwayat 7 hari terakhir dari ThingSpeak...';
@@ -949,7 +940,6 @@
       }
     }
 
-    // Mode 3: Pilihan Hari (Rata-rata Per Jam 00:00 - 23:00)
     async function renderHourlyDayChart(selectedDateKey) {
       chartTitle.textContent = `Grafik Rata-rata Per Jam — ${selectedDateKey}`;
       chartInfo.textContent = 'Mengambil data per jam dari ThingSpeak...';
@@ -992,7 +982,6 @@
       }
     }
 
-    // Event klik tab
     tabButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         tabButtons.forEach(b => b.classList.remove('active'));
@@ -1009,7 +998,6 @@
       });
     });
 
-    // Event ganti tanggal pada dropdown
     daySelect.addEventListener('change', () => {
       if (currentMode === 'hourlyDay') {
         renderHourlyDayChart(daySelect.value);
@@ -1047,22 +1035,18 @@
         const jarakNum  = Number(data.jarak);
         const status    = data.status || 'Normal';
 
-        // Update angka pada kartu
         nilaiBKiri.textContent  = bKiriNum.toFixed(1);
         nilaiBKanan.textContent = bKananNum.toFixed(1);
         nilaiJarak.textContent  = jarakNum.toFixed(1);
         nilaiStatus.textContent = status.toUpperCase();
 
-        // Update banner & visual sungai
         statusBanner.className = 'status-banner ' + status.toLowerCase();
         updateRiverVisual(bKiriNum, bKananNum, status);
 
-        // Update waktu
         const now = new Date();
         const jam = now.toLocaleTimeString('id-ID', { hour12: false });
         lastUpdate.textContent = now.toLocaleDateString('id-ID') + ' ' + jam + ' WIB';
 
-        // Simpan ke buffer data live
         liveData.labels.push(jam);
         liveData.bKiri.push(Number(bKiriNum.toFixed(1)));
         liveData.bKanan.push(Number(bKananNum.toFixed(1)));
@@ -1073,7 +1057,6 @@
           liveData.bKanan.shift();
         }
 
-        // Update grafik hanya jika sedang berada di tab Real-Time
         if (currentMode === 'realtime') {
           setChartData(liveData.labels, liveData.bKiri, liveData.bKanan);
         }
