@@ -675,7 +675,7 @@
         </div>
       </div>
 
-      <!-- Dropdown Pilihan Hari (hanya muncul pada mode "Pilih Hari (Per Jam)") -->
+      <!-- Dropdown Pilihan Hari -->
       <div id="dayPickerWrap" class="day-picker-wrap">
         <label for="daySelect">Pilih Hari (7 Hari Terakhir):</label>
         <select id="daySelect" class="day-select"></select>
@@ -696,6 +696,21 @@
   </div>
 
   <script>
+    // =====================================================
+    // ANTI-ISENG: BLOKIR KLIK KANAN & SHORTCUT INSPECT
+    // =====================================================
+    document.addEventListener('contextmenu', e => e.preventDefault());
+
+    document.addEventListener('keydown', e => {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
+        (e.ctrlKey && ['U', 'u'].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+
     // =====================================================
     // ANIMASI LOADING SCREEN
     // =====================================================
@@ -786,7 +801,6 @@
     }
     populateDaySelect();
 
-    // Update animasi sungai & tebing (air tetap warna ijo #50A3A4)
     function updateRiverVisual(bKiriNum, bKananNum, statusText) {
       const clampedBKiri = Math.max(0, Math.min(D_KIRI_MAX, bKiriNum));
       const ratio = clampedBKiri / D_KIRI_MAX;
@@ -802,7 +816,7 @@
       frontWavePath.setAttribute('fill', '#50A3A4');
     }
 
-    // Inisialisasi Chart.js (Palet: #50A3A4, #FCAF38, #674A40)
+    // Inisialisasi Chart.js
     const ctx = document.getElementById('riverChart').getContext('2d');
     const riverChart = new Chart(ctx, {
       type: 'line',
