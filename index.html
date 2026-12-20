@@ -12,7 +12,7 @@
 
   <!-- MQTT.js untuk koneksi real-time ke HiveMQ via WebSocket -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <!-- Chart.js untuk grafik live di memori browser -->
+  <!-- Chart.js untuk grafik live & riwayat ThingSpeak -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
@@ -320,7 +320,6 @@
       display: block;
     }
 
-    /* Animasi Ombak SVG */
     .wave-anim-1 {
       animation: moveWave1 6.5s linear infinite;
     }
@@ -339,7 +338,6 @@
       100% { transform: translateX(0); }
     }
 
-    /* Animasi Pancaran Sensor Ultrasonik */
     .sonar-ring {
       animation: sonarPing 1.8s ease-out infinite;
       transform-origin: center top;
@@ -353,7 +351,6 @@
       100% { opacity: 0; stroke-width: 0.5; transform: translateY(72px) scaleX(2.1); }
     }
 
-    /* Transisi naik/turun permukaan air */
     #waterLevelGroup {
       transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -410,7 +407,7 @@
       font-weight: 500;
     }
 
-    /* ================= CHART CARD ================= */
+    /* ================= CHART CARD & 3 OPSI TAB ================= */
     .chart-card {
       background: var(--white);
       border: 2px solid var(--dark);
@@ -419,16 +416,94 @@
       box-shadow: 5px 5px 0 var(--dark);
     }
 
-    .chart-card h2 {
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-header h2 {
       font-size: 1rem;
       font-weight: 800;
-      margin-bottom: 14px;
       color: var(--dark);
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--dark);
+      background: var(--white);
+      color: var(--dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(35, 24, 21, 0.08);
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--dark);
+      box-shadow: 3px 3px 0 var(--dark);
+    }
+
+    .day-picker-wrap {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border: 2px dashed var(--dark);
+      border-radius: 12px;
+      background: var(--white);
+    }
+
+    .day-picker-wrap.show {
+      display: flex;
+    }
+
+    .day-picker-wrap label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .day-select {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--dark);
+      background: var(--white);
+      cursor: pointer;
+    }
+
+    .chart-info {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--dark);
+      opacity: 0.75;
+      margin-bottom: 10px;
     }
 
     .chart-wrapper {
       position: relative;
-      height: 280px;
+      height: 290px;
       width: 100%;
     }
 
@@ -467,7 +542,7 @@
     <header>
       <div class="title">
         <h1><span>R.W.L</span> Monitoring Sungai</h1>
-        <p>Politeknik Caltex Riau — Akses Publik (MQTT Live)</p>
+        <p>Politeknik Caltex Riau — Akses Publik (MQTT Live &amp; ThingSpeak)</p>
       </div>
       <div class="conn-badge">
         <span id="connDot" class="dot"></span>
@@ -495,16 +570,13 @@
       <div class="river-scene">
         <svg class="river-svg" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <!-- Area Masking agar air hanya di dalam sungai -->
             <clipPath id="riverClip">
               <polygon points="150,110 750,122 830,320 70,320" />
             </clipPath>
           </defs>
 
-          <!-- JEMBATAN LENGKUNG (SEDIKIT MELENGKUNG KE ATAS) -->
-          <!-- Pagar/Railing Atas Jembatan -->
+          <!-- JEMBATAN LENGKUNG -->
           <path d="M 100 100 Q 450 28 800 112" fill="none" stroke="#231815" stroke-width="3" stroke-linecap="round" />
-          <!-- Tiang-tiang Pagar Jembatan -->
           <g stroke="#231815" stroke-width="2.5">
             <line x1="160" y1="88" x2="160" y2="108" />
             <line x1="220" y1="77" x2="220" y2="97" />
@@ -519,52 +591,46 @@
             <line x1="740" y1="93" x2="740" y2="113" />
           </g>
 
-          <!-- Badan Utama Jembatan Lengkung -->
           <path d="M 100 118 Q 450 48 800 130 L 800 146 Q 450 74 100 136 Z" fill="#231815" />
-          <!-- Aksen garis merah di tengah lengkungan jembatan -->
           <path d="M 120 125 Q 450 58 780 136" fill="none" stroke="#df0615" stroke-width="2.5" stroke-dasharray="10,8" />
 
-          <!-- Label Jembatan -->
           <text x="450" y="38" fill="#231815" font-size="12" font-weight="800" text-anchor="middle">Jembatan Sungai PCR</text>
 
-          <!-- SENSOR HC-SR04 TERPASANG DI BAWAH TENGAH JEMBATAN -->
+          <!-- SENSOR HC-SR04 -->
           <rect x="424" y="88" width="52" height="24" rx="5" fill="#ffffff" stroke="#231815" stroke-width="3" />
           <circle cx="439" cy="100" r="5" fill="#231815" />
           <circle cx="461" cy="100" r="5" fill="#df0615" />
-          <!-- Kaki penyangga kecil ke jembatan -->
           <line x1="435" y1="80" x2="435" y2="88" stroke="#231815" stroke-width="3" />
           <line x1="465" y1="80" x2="465" y2="88" stroke="#231815" stroke-width="3" />
 
-          <!-- Gelombang Sonar dari Sensor -->
+          <!-- Gelombang Sonar -->
           <path class="sonar-ring" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
           <path class="sonar-ring delay-1" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
           <path class="sonar-ring delay-2" d="M 432 118 Q 450 132 468 118" fill="none" stroke="#df0615" stroke-linecap="round" />
 
-          <!-- Garis Batas Waspada & Bahaya (Referensi Tanggul Kiri) -->
+          <!-- Garis Batas Waspada & Bahaya -->
           <line x1="188" y1="168" x2="720" y2="168" stroke="#df0615" stroke-width="2" stroke-dasharray="6,6" />
           <text x="200" y="162" fill="#df0615" font-size="11" font-weight="800">Batas Bahaya (b_kiri &le; 20 cm)</text>
 
           <line x1="175" y1="208" x2="735" y2="208" stroke="#231815" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.7" />
           <text x="200" y="202" fill="#231815" font-size="11" font-weight="700">Batas Waspada (b_kiri &le; 45 cm)</text>
 
-          <!-- AIR SUNGAI (Bergerak naik/turun via JS transform) -->
+          <!-- AIR SUNGAI -->
           <g clip-path="url(#riverClip)">
             <g id="waterLevelGroup" transform="translate(0, 220)">
-              <!-- Lapisan Ombak Belakang (Hitam transparan) -->
               <path class="wave-anim-2" d="M 0 10 Q 50 -8 100 10 T 200 10 T 300 10 T 400 10 T 500 10 T 600 10 T 700 10 T 800 10 T 900 10 T 1000 10 T 1100 10 V 350 H 0 Z" fill="#231815" opacity="0.18" />
-              <!-- Lapisan Ombak Depan (Merah Solid / Dinamis) -->
               <path id="frontWavePath" class="wave-anim-1" d="M 0 16 Q 50 0 100 16 T 200 16 T 300 16 T 400 16 T 500 16 T 600 16 T 700 16 T 800 16 T 900 16 T 1000 16 T 1100 16 V 350 H 0 Z" fill="#df0615" />
             </g>
           </g>
 
-          <!-- TEBING KIRI (d_kiri = 129 cm) -->
+          <!-- TEBING KIRI -->
           <polygon points="0,118 190,118 250,320 0,320" fill="#231815" />
           <polygon points="0,118 190,118 195,129 0,129" fill="#df0615" />
           <text x="24" y="160" fill="#ffffff" font-size="13" font-weight="800">Tanggul Kiri</text>
           <text x="24" y="180" fill="#ffffff" opacity="0.8" font-size="12">d_kiri = 129 cm</text>
           <text id="svgBKiri" x="24" y="210" fill="#df0615" font-size="15" font-weight="800">Sisa: -- cm</text>
 
-          <!-- TEBING KANAN (d_kanan = 116 cm) -->
+          <!-- TEBING KANAN -->
           <polygon points="710,130 900,130 900,320 650,320" fill="#231815" />
           <polygon points="710,130 900,130 900,141 705,141" fill="#df0615" />
           <text x="876" y="172" fill="#ffffff" font-size="13" font-weight="800" text-anchor="end">Tanggul Kanan</text>
@@ -595,16 +661,34 @@
       </div>
     </div>
 
-    <!-- GRAFIK LIVE -->
+    <!-- GRAFIK DENGAN 3 OPSI TAMPILAN -->
     <div class="chart-card">
-      <h2>Grafik Live Sisa Tanggul (Maks. 20 Data Terakhir)</h2>
+      <div class="chart-header">
+        <h2 id="chartTitle">Grafik Live Sisa Tanggul (Maks. 20 Data Terakhir)</h2>
+        <div class="tab-group">
+          <button class="tab-btn active" data-mode="realtime">Real-Time</button>
+          <button class="tab-btn" data-mode="daily7">7 Hari Lalu (Per Hari)</button>
+          <button class="tab-btn" data-mode="hourlyDay">Pilih Hari (Per Jam)</button>
+        </div>
+      </div>
+
+      <!-- Dropdown Pilihan Hari (hanya muncul pada mode "Pilih Hari (Per Jam)") -->
+      <div id="dayPickerWrap" class="day-picker-wrap">
+        <label for="daySelect">Pilih Hari (7 Hari Terakhir):</label>
+        <select id="daySelect" class="day-select"></select>
+      </div>
+
+      <div id="chartInfo" class="chart-info">
+        Menampilkan data real-time langsung dari MQTT HiveMQ.
+      </div>
+
       <div class="chart-wrapper">
         <canvas id="riverChart"></canvas>
       </div>
     </div>
 
     <footer>
-      Batas Waspada: b_kiri &le; 45 cm &bull; Batas Bahaya: b_kiri &le; 20 cm &bull; Tanpa Database (Real-Time MQTT)
+      Batas Waspada: b_kiri &le; 45 cm &bull; Batas Bahaya: b_kiri &le; 20 cm &bull; MQTT Live + Riwayat ThingSpeak
     </footer>
   </div>
 
@@ -619,12 +703,26 @@
     });
 
     // =====================================================
-    // KONFIGURASI MQTT (SAMA DENGAN ESP32)
+    // KONFIGURASI MQTT & THINGSPEAK
     // =====================================================
     const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt';
     const MQTT_TOPIC = 'pcr/rwl/sungai/data';
     const MAX_POINTS = 20;
     const D_KIRI_MAX = 129; // cm
+
+    // Konfigurasi ThingSpeak (Channel ID & Read API Key kamu)
+    const TS_CHANNEL_ID   = '3573801';
+    const TS_READ_API_KEY = '5DY3SHV24BDSUZWJ';
+
+    // State Mode Grafik
+    let currentMode = 'realtime'; // 'realtime' | 'daily7' | 'hourlyDay'
+    const liveData = {
+      labels: [],
+      bKiri: [],
+      bKanan: []
+    };
+    let tsFeedsCache = [];
+    let tsLastFetched = 0;
 
     // Elemen UI
     const connDot         = document.getElementById('connDot');
@@ -641,11 +739,57 @@
     const svgBKanan       = document.getElementById('svgBKanan');
     const frontWavePath   = document.getElementById('frontWavePath');
 
-    // Fungsi update animasi tinggi air (tetap dalam palet #df0615, #ffffff, #231815)
+    const chartTitle      = document.getElementById('chartTitle');
+    const chartInfo       = document.getElementById('chartInfo');
+    const dayPickerWrap   = document.getElementById('dayPickerWrap');
+    const daySelect       = document.getElementById('daySelect');
+    const tabButtons      = document.querySelectorAll('.tab-btn');
+
+    // Helper tanggal lokal YYYY-MM-DD
+    function getLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(dateObj) {
+      return dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
+    }
+
+    // Generate list 7 hari terakhir ke dropdown
+    function getLast7Days() {
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        days.push({
+          key: getLocalDateKey(d),
+          label: formatShortDate(d),
+          fullLabel: d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+        });
+      }
+      return days;
+    }
+
+    function populateDaySelect() {
+      const days = getLast7Days();
+      daySelect.innerHTML = '';
+      // Tampilkan hari terbaru di urutan paling atas
+      [...days].reverse().forEach((day, idx) => {
+        const opt = document.createElement('option');
+        opt.value = day.key;
+        opt.textContent = idx === 0 ? `${day.fullLabel} (Hari Ini)` : day.fullLabel;
+        daySelect.appendChild(opt);
+      });
+    }
+    populateDaySelect();
+
+    // Update animasi sungai & tebing
     function updateRiverVisual(bKiriNum, bKananNum, statusText) {
       const clampedBKiri = Math.max(0, Math.min(D_KIRI_MAX, bKiriNum));
       const ratio = clampedBKiri / D_KIRI_MAX;
-      // Rentang visual SVG: y=118 (penuh/meluap) sampai y=282 (surut)
       const targetY = 118 + (ratio * 164);
 
       waterLevelGroup.setAttribute('transform', `translate(0, ${targetY.toFixed(1)})`);
@@ -655,18 +799,15 @@
       const percentFull = Math.round((1 - ratio) * 100);
       waterLevelLabel.textContent = `Tinggi Air: ${percentFull}% dari Bibir Kiri`;
 
-      // Warna air tetap konsisten memakai 3 warna palet
       const s = statusText.toLowerCase();
-      if (s === 'bahaya') {
-        frontWavePath.setAttribute('fill', '#df0615');
-      } else if (s === 'waspada') {
+      if (s === 'bahaya' || s === 'waspada') {
         frontWavePath.setAttribute('fill', '#df0615');
       } else {
         frontWavePath.setAttribute('fill', '#231815');
       }
     }
 
-    // Inisialisasi Grafik Chart.js (Hanya #df0615, #231815, #ffffff)
+    // Inisialisasi Chart.js
     const ctx = document.getElementById('riverChart').getContext('2d');
     const riverChart = new Chart(ctx, {
       type: 'line',
@@ -682,7 +823,8 @@
             tension: 0.35,
             fill: true,
             pointRadius: 4,
-            pointBackgroundColor: '#df0615'
+            pointBackgroundColor: '#df0615',
+            spanGaps: true
           },
           {
             label: 'Sisa Tanggul Kanan (cm)',
@@ -693,7 +835,8 @@
             borderDash: [6, 5],
             tension: 0.35,
             pointRadius: 3.5,
-            pointBackgroundColor: '#231815'
+            pointBackgroundColor: '#231815',
+            spanGaps: true
           }
         ]
       },
@@ -725,7 +868,157 @@
       }
     });
 
-    // Koneksi ke MQTT Broker
+    // Helper render grafik
+    function setChartData(labels, dataKiri, dataKanan) {
+      riverChart.data.labels = labels;
+      riverChart.data.datasets[0].data = dataKiri;
+      riverChart.data.datasets[1].data = dataKanan;
+      riverChart.update();
+    }
+
+    // Ambil data 7 hari dari ThingSpeak (cache 60 detik)
+    async function fetchThingSpeak7Days() {
+      const now = Date.now();
+      if (tsFeedsCache.length > 0 && (now - tsLastFetched) < 60000) {
+        return tsFeedsCache;
+      }
+
+      const url = `https://api.thingspeak.com/channels/${TS_CHANNEL_ID}/feeds.json?api_key=${TS_READ_API_KEY}&days=7&results=8000`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      tsFeedsCache = Array.isArray(json.feeds) ? json.feeds : [];
+      tsLastFetched = now;
+      return tsFeedsCache;
+    }
+
+    // Mode 1: Real-Time
+    function renderRealtimeChart() {
+      chartTitle.textContent = 'Grafik Live Sisa Tanggul (Maks. 20 Data Terakhir)';
+      chartInfo.textContent = 'Menampilkan data real-time langsung dari MQTT HiveMQ.';
+      dayPickerWrap.classList.remove('show');
+      setChartData(liveData.labels, liveData.bKiri, liveData.bKanan);
+    }
+
+    // Mode 2: 7 Hari Lalu (Rata-rata Per Hari)
+    async function renderDaily7Chart() {
+      chartTitle.textContent = 'Grafik Rata-rata Sisa Tanggul — 7 Hari Lalu (Per Hari)';
+      chartInfo.textContent = 'Mengambil data riwayat 7 hari terakhir dari ThingSpeak...';
+      dayPickerWrap.classList.remove('show');
+
+      try {
+        const feeds = await fetchThingSpeak7Days();
+        const days = getLast7Days();
+        const grouped = {};
+        days.forEach(d => {
+          grouped[d.key] = { sumKiri: 0, cntKiri: 0, sumKanan: 0, cntKanan: 0 };
+        });
+
+        feeds.forEach(item => {
+          const dt = new Date(item.created_at);
+          const key = getLocalDateKey(dt);
+          if (!grouped[key]) return;
+
+          const bk = parseFloat(item.field2);
+          const bn = parseFloat(item.field3);
+          if (!isNaN(bk)) {
+            grouped[key].sumKiri += bk;
+            grouped[key].cntKiri++;
+          }
+          if (!isNaN(bn)) {
+            grouped[key].sumKanan += bn;
+            grouped[key].cntKanan++;
+          }
+        });
+
+        const labels = days.map(d => d.label);
+        const avgKiri = days.map(d => {
+          const g = grouped[d.key];
+          return g.cntKiri > 0 ? Number((g.sumKiri / g.cntKiri).toFixed(1)) : null;
+        });
+        const avgKanan = days.map(d => {
+          const g = grouped[d.key];
+          return g.cntKanan > 0 ? Number((g.sumKanan / g.cntKanan).toFixed(1)) : null;
+        });
+
+        setChartData(labels, avgKiri, avgKanan);
+        chartInfo.textContent = `Total ${feeds.length} sampel dari ThingSpeak (rata-rata harian selama 7 hari terakhir).`;
+      } catch (err) {
+        console.error(err);
+        chartInfo.textContent = 'Gagal memuat data ThingSpeak. Pastikan API Key & koneksi internet aktif.';
+      }
+    }
+
+    // Mode 3: Pilihan Hari (Rata-rata Per Jam 00:00 - 23:00)
+    async function renderHourlyDayChart(selectedDateKey) {
+      chartTitle.textContent = `Grafik Rata-rata Per Jam — ${selectedDateKey}`;
+      chartInfo.textContent = 'Mengambil data per jam dari ThingSpeak...';
+      dayPickerWrap.classList.add('show');
+
+      try {
+        const feeds = await fetchThingSpeak7Days();
+        const hours = Array.from({ length: 24 }, (_, h) => ({
+          sumKiri: 0, cntKiri: 0, sumKanan: 0, cntKanan: 0
+        }));
+
+        let countDay = 0;
+        feeds.forEach(item => {
+          const dt = new Date(item.created_at);
+          if (getLocalDateKey(dt) !== selectedDateKey) return;
+
+          countDay++;
+          const h = dt.getHours();
+          const bk = parseFloat(item.field2);
+          const bn = parseFloat(item.field3);
+          if (!isNaN(bk)) {
+            hours[h].sumKiri += bk;
+            hours[h].cntKiri++;
+          }
+          if (!isNaN(bn)) {
+            hours[h].sumKanan += bn;
+            hours[h].cntKanan++;
+          }
+        });
+
+        const labels = hours.map((_, h) => `${String(h).padStart(2, '0')}:00`);
+        const avgKiri = hours.map(g => g.cntKiri > 0 ? Number((g.sumKiri / g.cntKiri).toFixed(1)) : null);
+        const avgKanan = hours.map(g => g.cntKanan > 0 ? Number((g.sumKanan / g.cntKanan).toFixed(1)) : null);
+
+        setChartData(labels, avgKiri, avgKanan);
+        chartInfo.textContent = `Menampilkan rata-rata per jam dari ${countDay} data pada tanggal ${selectedDateKey}.`;
+      } catch (err) {
+        console.error(err);
+        chartInfo.textContent = 'Gagal memuat data ThingSpeak. Pastikan API Key & koneksi internet aktif.';
+      }
+    }
+
+    // Event klik tab
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+
+        if (currentMode === 'realtime') {
+          renderRealtimeChart();
+        } else if (currentMode === 'daily7') {
+          renderDaily7Chart();
+        } else if (currentMode === 'hourlyDay') {
+          renderHourlyDayChart(daySelect.value);
+        }
+      });
+    });
+
+    // Event ganti tanggal pada dropdown
+    daySelect.addEventListener('change', () => {
+      if (currentMode === 'hourlyDay') {
+        renderHourlyDayChart(daySelect.value);
+      }
+    });
+
+    // =====================================================
+    // KONEKSI KE MQTT BROKER
+    // =====================================================
     const clientId = 'Web_RWL_' + Math.random().toString(16).substr(2, 8);
     const client = mqtt.connect(BROKER_URL, { clientId });
 
@@ -760,10 +1053,8 @@
         nilaiJarak.textContent  = jarakNum.toFixed(1);
         nilaiStatus.textContent = status.toUpperCase();
 
-        // Update warna banner status
+        // Update banner & visual sungai
         statusBanner.className = 'status-banner ' + status.toLowerCase();
-
-        // Update animasi sungai & tebing
         updateRiverVisual(bKiriNum, bKananNum, status);
 
         // Update waktu
@@ -771,17 +1062,21 @@
         const jam = now.toLocaleTimeString('id-ID', { hour12: false });
         lastUpdate.textContent = now.toLocaleDateString('id-ID') + ' ' + jam + ' WIB';
 
-        // Tambah data ke grafik live
-        riverChart.data.labels.push(jam);
-        riverChart.data.datasets[0].data.push(Number(bKiriNum.toFixed(1)));
-        riverChart.data.datasets[1].data.push(Number(bKananNum.toFixed(1)));
+        // Simpan ke buffer data live
+        liveData.labels.push(jam);
+        liveData.bKiri.push(Number(bKiriNum.toFixed(1)));
+        liveData.bKanan.push(Number(bKananNum.toFixed(1)));
 
-        if (riverChart.data.labels.length > MAX_POINTS) {
-          riverChart.data.labels.shift();
-          riverChart.data.datasets[0].data.shift();
-          riverChart.data.datasets[1].data.shift();
+        if (liveData.labels.length > MAX_POINTS) {
+          liveData.labels.shift();
+          liveData.bKiri.shift();
+          liveData.bKanan.shift();
         }
-        riverChart.update();
+
+        // Update grafik hanya jika sedang berada di tab Real-Time
+        if (currentMode === 'realtime') {
+          setChartData(liveData.labels, liveData.bKiri, liveData.bKanan);
+        }
       } catch (err) {
         console.error('Gagal membaca data JSON:', err);
       }
